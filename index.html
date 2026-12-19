@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Chodi-0 Alpha · 모델 테스트</title>
+
+  <style>
+    :root {
+      --bg: #fff;
+      --panel: #f6f7f9;
+      --ink: #1c2430;
+      --sub: #6b7686;
+      --line: #e2e5ea;
+      --acc: #4d81ef;
+      --accink: #fff;
+      --ok: #1a8a4a;
+      --warn: #c27a00;
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d0f12;
+        --panel: #15181d;
+        --ink: #e8eaed;
+        --sub: #8b95a3;
+        --line: #262b33;
+        --acc: #78a9ff;
+        --accink: #07111f;
+        --ok: #4cc27f;
+        --warn: #e0a53a;
+        color-scheme: dark;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      padding:
+        env(safe-area-inset-top, 0)
+        0
+        env(safe-area-inset-bottom, 0);
+      background: var(--bg);
+      color: var(--ink);
+      font:
+        14px/1.55 ui-monospace,
+        "SF Mono",
+        Menlo,
+        Consolas,
+        "Noto Sans KR",
+        "Malgun Gothic",
+        monospace;
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    h1 small {
+      margin-left: 8px;
+      color: var(--sub);
+      font-weight: 400;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sp {
+      flex: 1;
+    }
+
+    button {
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--acc);
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--acc);
+      outline-offset: 1px;
+    }
+
+    button.pri {
+      border-color: var(--acc);
+      background: var(--acc);
+      color: var(--accink);
+      font-weight: 700;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .run {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0 10px;
+    }
+
+    .run input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    details {
+      margin-bottom: 14px;
+    }
+
+    summary {
+      color: var(--sub);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cases {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .cases button {
+      padding: 3px 8px;
+      font-size: 13px;
+    }
+
+    .stat {
+      display: flex;
+      gap: 16px;
+      margin: 6px 0 10px;
+      color: var(--sub);
+      font-size: 12.5px;
+    }
+
+    .stat b {
+      color: var(--ink);
+    }
+
+    #out {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .empty {
+      padding: 28px 0;
+      color: var(--sub);
+      text-align: center;
+    }
+
+    .row {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .row .q {
+      display: flex;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .row .q span:first-child {
+      color: var(--sub);
+    }
+
+    .row .a {
+      padding: 10px 12px;
+      font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-size: 14.5px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .row .a a {
+      color: var(--acc);
+      font-weight: 600;
+    }
+
+    .row .meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 12px;
+      border-top: 1px dashed var(--line);
+      color: var(--sub);
+      font-size: 12px;
+    }
+
+    .tag {
+      padding: 0 6px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
+    .tag.net,
+    .tag.fb {
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .tag.ev {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .row .meta button {
+      padding: 1px 8px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <h1>
+        Chodi-0 Alpha
+        <small>모델 테스트 콘솔</small>
+      </h1>
+
+      <span class="sp"></span>
+
+      <button id="all" type="button">전체 테스트</button>
+      <button id="copyall" type="button">결과 복사(JSON)</button>
+      <button id="clear" type="button">결과 지우기</button>
+      <button
+        id="reset"
+        type="button"
+        title="저장된 이름·메모를 초기화하고 새로고침"
+      >
+        모델 메모리 초기화
+      </button>
+    </header>
+
+    <div class="run">
+      <input
+        id="in"
+        type="text"
+        placeholder="입력 후 Enter  (↑ 이전 입력)"
+        autocomplete="off"
+        autofocus
+      >
+      <button id="go" class="pri" type="button">실행</button>
+    </div>
+
+    <details>
+      <summary>테스트 케이스</summary>
+      <div id="cases" class="cases"></div>
+    </details>
+
+    <div class="stat" aria-label="실행 통계">
+      <span>실행 <b id="sn">0</b></span>
+      <span>평균 <b id="sa">-</b> ms</span>
+      <span>폴백 <b id="sf">0</b></span>
+    </div>
+
+    <div id="out">
+      <p class="empty">입력을 실행하면 결과가 여기에 쌓여요.</p>
+    </div>
+  </main>
+
+  <script src="0-alpha.js"></script>
+  <script>
+const M = ChodiModel;
+const $ = (s) => document.querySelector(s);
+const out = $("#out"), inp = $("#in");
+
+const CASES = [
+  "안녕", "내 이름은 철수", "내 이름 기억해?", "지금 몇 시야?", "오늘 무슨 요일이야?",
+  "12 곱하기 7", "100 나누기 4", "동전 던져줘", "주사위 굴려줘", "가위", "농담 해줘",
+  "점심 뭐 먹지?", "우유 사기 메모해줘", "메모 보여줘", "1번 메모 지워줘",
+  "3분 뒤 타이머", "12월 25일까지 며칠 남았어?", "날씨 알려줘", "양자역학이 뭐야?",
+  "수수께끼", "영화 추천해줘", "도움말", "ㅁㄴㅇㄹ",
+];
+
+const rows = [];       // 결과 기록
+const hist = [];       // 입력 기록
+let hpos = 0, busy = false;
+
+const el = (tag, cls, txt) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt != null) e.textContent = txt;
+  return e;
+};
+
+async function copy(s) {
+  try { await navigator.clipboard.writeText(s); }
+  catch (_) {
+    const a = el("textarea"); a.value = s; document.body.appendChild(a);
+    a.select(); try { document.execCommand("copy"); } catch (e) {} a.remove();
+  }
+}
+function flash(b, msg) {
+  const o = b.textContent; b.textContent = msg;
+  setTimeout(() => (b.textContent = o), 1000);
+}
+
+function stats() {
+  const real = rows.filter((r) => r.kind !== "알림");
+  $("#sn").textContent = real.length;
+  $("#sa").textContent = real.length
+    ? (real.reduce((s, r) => s + r.ms, 0) / real.length).toFixed(1) : "-";
+  $("#sf").textContent = real.filter((r) => r.fallback).length;
+}
+
+function draw(r) {
+  if (rows.length === 1) out.textContent = "";
+  const d = el("div", "row");
+  const q = el("div", "q");
+  q.append(el("span", null, "#" + rows.length), el("span", null, r.input));
+  const a = el("div", "a", r.text);
+  if (r.link) {
+    a.appendChild(document.createTextNode("\n"));
+    const l = el("a", null, r.link[1]);
+    l.href = r.link[0]; l.target = "_blank"; l.rel = "noopener";
+    a.appendChild(l);
+  }
+  const meta = el("div", "meta");
+  const tag = el("span", "tag" + (r.net ? " net" : r.kind === "알림" ? " ev" : r.fallback ? " fb" : ""), r.kind);
+  const cp = el("button", null, "복사");
+  cp.onclick = () => { copy(r.text); flash(cp, "복사됨"); };
+  meta.append(tag, el("span", null, r.ms.toFixed(1) + " ms"), el("span", "sp"), cp);
+  d.append(q, a, meta);
+  out.appendChild(d);
+  d.scrollIntoView({ block: "nearest" });
+  stats();
+}
+
+function record(input, kind, res, ms, extra = {}) {
+  const text = typeof res === "string" ? res : res.t;
+  const link = typeof res === "object" && res.a && /^https:/.test(res.a[0]) ? res.a : null;
+  const r = { input, kind, text, link, ms, ts: new Date().toISOString(), ...extra };
+  rows.push(r);
+  draw(r);
+}
+
+async function run(text) {
+  text = text.trim();
+  if (!text) return;
+  hist.push(text); hpos = hist.length;
+  const t0 = performance.now();
+  let r = M.reply(text), kind = "규칙", net = false, fallback = false;
+  if (r && r.wiki) {
+    kind = "위키"; net = true;
+    const w = await M.wikiLookup(r.wiki);
+    if (w) r = w; else { r = M.fallback(); fallback = true; }
+  } else if (r && r.weather) {
+    kind = "날씨"; net = true;
+    const w = await M.weatherLookup(r.weather);
+    r = w || { t: "날씨 정보를 가져오지 못했어요.", a: ["https://www.google.com/search?q=" + encodeURIComponent("날씨"), "날씨 검색하기"] };
+    if (!w) fallback = true;
+  } else if (r && r.a) kind = "링크";
+  const ms = performance.now() - t0;
+  record(text, kind, r, ms, { net, fallback });
+}
+
+// 타이머 등 모델이 나중에 보내는 알림
+M.setNotify((r) => record("(모델 알림)", "알림", r, 0));
+
+async function runOne(v) {
+  if (busy) return;
+  busy = true; $("#go").disabled = true;
+  try { await run(v); } finally { busy = false; $("#go").disabled = false; inp.focus(); }
+}
+
+$("#go").onclick = () => { const v = inp.value; inp.value = ""; runOne(v); };
+inp.addEventListener("keydown", (e) => {
+  if (e.isComposing) return;
+  if (e.key === "Enter") { const v = inp.value; inp.value = ""; runOne(v); }
+  else if (e.key === "ArrowUp" && hist.length) {
+    e.preventDefault(); hpos = Math.max(0, hpos - 1); inp.value = hist[hpos] || "";
+  } else if (e.key === "ArrowDown" && hist.length) {
+    e.preventDefault(); hpos = Math.min(hist.length, hpos + 1); inp.value = hist[hpos] || "";
+  }
+});
+
+CASES.forEach((s) => {
+  const b = el("button", null, s);
+  b.onclick = () => runOne(s);
+  $("#cases").appendChild(b);
+});
+
+$("#all").onclick = async (e) => {
+  if (busy) return;
+  busy = true; e.target.disabled = true; $("#go").disabled = true;
+  for (const s of CASES) await run(s);
+  busy = false; e.target.disabled = false; $("#go").disabled = false;
+};
+$("#copyall").onclick = (e) => {
+  copy(JSON.stringify(rows, null, 2)); flash(e.target, "복사됨");
+};
+$("#clear").onclick = () => {
+  rows.length = 0;
+  out.innerHTML = '<p class="empty">입력을 실행하면 결과가 여기에 쌓여요.</p>';
+  stats();
+};
+$("#reset").onclick = () => {
+  if (!confirm("저장된 이름·메모를 모두 지우고 새로고침할까요?")) return;
+  try {
+    ["chodi-mem", "chodi-custom", "chodi-chats", "chodi-theme"].forEach((k) => localStorage.removeItem(k));
+  } catch (_) {}
+  location.reload();
+};
+
+  </script>
+</body>
+</html>
