@@ -1,5 +1,5 @@
 # Chodi-0 Alpha
-LLM 없이 규칙 기반으로 동작하는 한국어 대화/도우미 모듈(`0-alpha.js`)입니다.
+LLM 없이 규칙 기반으로 동작하는 한국어 대화/도우미 모듈(`0-alpha.js`)입니다.\
 바로 이용해보기: https://ai.scsmsu.com
 
 ## ✨ 주요 기능
