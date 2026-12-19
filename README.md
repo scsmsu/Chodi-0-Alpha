@@ -1,5 +1,6 @@
 # Chodi-0 Alpha
 LLM 없이 규칙 기반으로 동작하는 한국어 대화/도우미 모듈(`0-alpha.js`)입니다.
+바로 이용해보기: https://ai.scsmsu.com
 
 ## ✨ 주요 기능
 - 규칙 기반 한국어 대화 엔진(`ChodiModel.reply`) 및 다단계 대화 상태(`수수께끼` 힌트/시도 횟수, 영화·책 장르 선택)
@@ -26,8 +27,7 @@ LLM 없이 규칙 기반으로 동작하는 한국어 대화/도우미 모듈(`0
 > `wikiLookup`, `weatherLookup`은 `fetch` 기반 비동기 함수이며, 타이머 알림을 받으려면 `ChodiModel.setNotify(fn)`으로 콜백을 등록해야 합니다.
 
 ## ▶️ 실행
-### 접속해서 바로보기
-https://ai.scsmsu.com
+
 ### 웹 페이지 / 브라우저 콘솔
 ```html
 <script src="0-alpha.js"></script>
